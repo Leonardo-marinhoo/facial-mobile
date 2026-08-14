@@ -5,6 +5,7 @@ import android.graphics.Matrix
 import android.util.Base64
 import android.util.Log
 import androidx.exifinterface.media.ExifInterface
+import com.facialmobile.BuildConfig
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -27,6 +28,10 @@ import kotlin.math.sqrt
 class FacialRecognitionModule(private val context: ReactApplicationContext) : ReactContextBaseJavaModule(context) {
   private var detector: FaceDetectorYN? = null
   private var recognizer: FaceRecognizerSF? = null
+  private val detectionThreshold = BuildConfig.FACE_DETECTION_THRESHOLD
+    .toFloatOrNull()
+    ?.takeIf { it > 0f && it <= 1f }
+    ?: 0.90f
   override fun getName() = "FacialRecognition"
 
   @ReactMethod
@@ -86,7 +91,7 @@ class FacialRecognitionModule(private val context: ReactApplicationContext) : Re
     if (detector != null) return
     check(OpenCVLoader.initLocal()) { "OpenCV não inicializou" }
     val yunet = assetFile("face_detection_yunet_2023mar.onnx"); val sface = assetFile("face_recognition_sface_2021dec.onnx")
-    detector = FaceDetectorYN.create(yunet.absolutePath, "", Size(320.0, 320.0), 0.75f, 0.3f, 5000)
+    detector = FaceDetectorYN.create(yunet.absolutePath, "", Size(320.0, 320.0), detectionThreshold, 0.3f, 5000)
     recognizer = FaceRecognizerSF.create(sface.absolutePath, "")
   }
   private fun assetFile(name: String): File { val target=File(context.filesDir,name); if(!target.exists()) context.assets.open("facial/$name").use{input->target.outputStream().use{input.copyTo(it)}}; return target }

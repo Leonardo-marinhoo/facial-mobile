@@ -17,7 +17,7 @@ function Root() {
   if (!ready) return <LoadingScreen label="Preparando o aplicativo" />;
   return (
     <NavigationContainer>
-      <StatusBar barStyle="dark-content" backgroundColor="#F6F8F7" />
+      <StatusBar barStyle="dark-content" />
       <AppNavigator />
     </NavigationContainer>
   );

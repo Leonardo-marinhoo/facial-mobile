@@ -79,13 +79,6 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.facialmobile"
-    // Ninja on Windows still enforces MAX_PATH for native object files. Keep
-    // React Native's generated CMake tree outside the long workspace path.
-    externalNativeBuild {
-        cmake {
-            buildStagingDirectory = file("${System.getenv('LOCALAPPDATA')}/FacialPoint/cxx/app")
-        }
-    }
     defaultConfig {
         applicationId "com.facialmobile"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -111,7 +104,7 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             manifestPlaceholders = [usesCleartextTraffic: "false"]
         }
     }
